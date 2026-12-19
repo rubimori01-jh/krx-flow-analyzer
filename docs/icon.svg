@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#141619"/>
+  <rect x="20" y="72" width="18" height="34" rx="4" fill="#3b7bff"/>
+  <rect x="46" y="48" width="18" height="58" rx="4" fill="#0d7a5f"/>
+  <rect x="72" y="26" width="18" height="80" rx="4" fill="#d92d20"/>
+  <circle cx="102" cy="34" r="9" fill="#f59e0b"/>
+  <text x="64" y="121" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="#e5e7eb">KRX</text>
+</svg>

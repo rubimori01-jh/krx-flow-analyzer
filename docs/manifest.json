@@ -1,0 +1,16 @@
+{
+  "name": "국장 주간·월간 수급 리서치 보드",
+  "short_name": "국장 수급보드",
+  "description": "매주 토요일 KOSPI·KOSDAQ 외국인·기관·개인 1주일·1개월 누적 수급 섹터·테마 분석 대시보드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#141619",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
