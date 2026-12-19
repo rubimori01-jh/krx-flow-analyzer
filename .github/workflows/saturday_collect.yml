@@ -1,0 +1,58 @@
+name: Saturday KRX Supply-Demand Snapshot & Mobile Pages
+
+on:
+  schedule:
+    # 매주 토요일 08:30 KST == 금요일 23:30 UTC (토요일 09:00 제미나이 예약 실행 30분 전 갱신!)
+    - cron: "30 23 * * 5"
+  workflow_dispatch:
+    inputs:
+      max_stocks:
+        description: "수집 대상 종목 수 (0이면 전 종목)"
+        required: false
+        default: "750"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  collect-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Saturday KRX weekly/monthly collector & build Gemini/Mobile bundle
+        env:
+          TZ: Asia/Seoul
+        run: |
+          python3 -m src.scheduler --run-now \
+            --max-stocks "${{ github.event.inputs.max_stocks || '750' }}" \
+            --days 30 \
+            --dashboard-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+
+      - name: Upload Pages artifact (docs/index.html, docs/summary.md, docs/latest.json)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-pages:
+    needs: collect-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국장 수급 리서치 보드 — 주간·월간 섹터/테마 자금 유입 분석</title>
+  <meta name="description" content="매주 토요일 KOSPI·KOSDAQ 외국인·기관·개인 누적 수급을 종합해 자금이 몰린 섹터와 테마를 분석하는 리서치 대시보드" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">KRX</div>
+        <div>
+          <h1>국장 주간·월간 수급 리서치 보드</h1>
+          <p id="metaSubtitle" class="subtitle">매주 토요일 09:00 KST 누적 수급 스냅샷 로딩 중...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="select-wrap" for="snapshotSelect">
+          <span class="sr-only">토요일 스냅샷 주차</span>
+          <select id="snapshotSelect" title="토요일 스냅샷 선택"></select>
+        </label>
+        <button id="refreshBtn" class="btn-secondary" type="button">수급 즉시 갱신</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Control Strip -->
+    <section class="control-strip" aria-label="분석 필터">
+      <div class="control-group">
+        <span class="control-label">집계 기간</span>
+        <div class="segmented" id="windowToggle" role="tablist">
+          <button type="button" class="seg-btn active" data-window="1w" role="tab" aria-selected="true">1주일 (5영업일)</button>
+          <button type="button" class="seg-btn" data-window="1m" role="tab" aria-selected="false">1개월 (20영업일)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">대상 시장</span>
+        <div class="segmented" id="marketToggle" role="tablist">
+          <button type="button" class="seg-btn active" data-market="ALL">국장 전체</button>
+          <button type="button" class="seg-btn" data-market="KOSPI">KOSPI</button>
+          <button type="button" class="seg-btn" data-market="KOSDAQ">KOSDAQ</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">수급 기준</span>
+        <div class="segmented" id="actorToggle" role="tablist">
+          <button type="button" class="seg-btn active" data-actor="smart_money_eok">외인+기관</button>
+          <button type="button" class="seg-btn" data-actor="foreigner_eok">외국인</button>
+          <button type="button" class="seg-btn" data-actor="institution_eok">기관</button>
+          <button type="button" class="seg-btn" data-actor="individual_eok">개인</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="핵심 수급 지표"></section>
+
+    <!-- Insights Briefing -->
+    <section class="panel briefing-panel" aria-label="토요일 수급 요약 브리핑">
+      <div class="panel-header">
+        <div>
+          <h2>토요일 수급 핵심 브리핑</h2>
+          <p id="periodBadge" class="panel-sub"></p>
+        </div>
+        <span class="unit-note">단위: 억원 (종가 기준 추정 순매수대금 · 빨강=순매수 / 파랑=순매도)</span>
+      </div>
+      <div id="insightsList" class="insights-grid"></div>
+    </section>
+
+    <!-- Charts 2-Column Grid -->
+    <section class="charts-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>외국인 × 기관 수급 사분면</h2>
+            <p class="panel-sub">우상단(1사분면)이 외인·기관 쌍끌이 집중 유입 영역 · 점 클릭 시 주도주 확인</p>
+          </div>
+          <div class="segmented compact" id="quadrantScope">
+            <button type="button" class="seg-btn active" data-scope="sectors">섹터</button>
+            <button type="button" class="seg-btn" data-scope="themes">테마</button>
+          </div>
+        </div>
+        <div id="quadrantChart" class="chart-box"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>기간 일별 누적 수급 추이</h2>
+            <p class="panel-sub">외국인 · 기관 · 개인 누적 순매수 궤적 (억원)</p>
+          </div>
+          <div class="legend-inline">
+            <span class="leg"><i class="dot dot-f"></i>외국인</span>
+            <span class="leg"><i class="dot dot-o"></i>기관</span>
+            <span class="leg"><i class="dot dot-i"></i>개인</span>
+          </div>
+        </div>
+        <div id="trendChart" class="chart-box"></div>
+      </article>
+    </section>
+
+    <!-- Main Analysis Table Panel -->
+    <section class="panel table-panel">
+      <div class="table-header-bar">
+        <div class="view-tabs" id="viewTabs" role="tablist">
+          <button type="button" class="view-tab active" data-tab="sectors">섹터(업종)별 수급</button>
+          <button type="button" class="view-tab" data-tab="themes">테마별 수급</button>
+          <button type="button" class="view-tab" data-tab="stocks">개별 주도주 TOP 20</button>
+        </div>
+        <div class="table-filters">
+          <input id="searchInput" type="search" placeholder="섹터 · 테마 · 종목 검색..." aria-label="검색" />
+          <select id="sortSelect" aria-label="정렬 기준">
+            <option value="desc">순매수 상위순</option>
+            <option value="intensity">시총 대비 수급강도순 (bp)</option>
+            <option value="breadth">매수 확산도순 (%)</option>
+            <option value="asc">순매도 상위순</option>
+          </select>
+          <label class="checkbox-label" id="twinFilterWrap">
+            <input id="twinOnlyCheck" type="checkbox" />
+            <span>쌍끌이만</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="mainTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drill-down Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="detailDrawer" class="drawer hidden" aria-label="섹터·테마 상세 수급">
+    <div class="drawer-header">
+      <div>
+        <span id="drawerType" class="drawer-eyebrow">섹터 상세</span>
+        <h3 id="drawerTitle">-</h3>
+      </div>
+      <button id="drawerClose" class="btn-icon" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="drawerContent" class="drawer-body"></div>
+  </aside>
+
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
